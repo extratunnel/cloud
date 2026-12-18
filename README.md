@@ -1,9 +1,21 @@
 <!-- readme:hero -->
 <div align="center">
 
-# ExtraTunnel Cloud
+<!-- art:start -->
+<p align="center">
+<a href="https://extratunnel.ai/?utm_source=github&utm_medium=readme&utm_campaign=cloud"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/hero.svg"><img alt="ExtraTunnel Cloud: Seal private data before AI sees it. An API, a console and encrypted vaults. Use the hosted Cloud, or deploy it to your own Cloudflare account." src=".github/readme/light/hero.svg" width="100%"></picture></a>
+</p>
+<!-- art:end -->
 
 **An API, AI gateway and console that find private details in text, seal them before the text reaches an AI model, and put the real values back in the answer. One Cloudflare Worker that you can use hosted or run yourself.**
+
+<!-- art:start -->
+<p align="center">
+<a href="https://console.extratunnel.ai/?utm_source=github&utm_medium=readme&utm_campaign=cloud"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/btn-console.svg"><img alt="Open the console" src=".github/readme/light/btn-console.svg" height="44"></picture></a>
+<a href="docs/self-hosting.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/btn-selfhost.svg"><img alt="Self-host it" src=".github/readme/light/btn-selfhost.svg" height="44"></picture></a>
+<a href="https://extratunnel.ai/contact-sales?utm_source=github&utm_medium=readme&utm_campaign=cloud"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/btn-companies.svg"><img alt="For companies" src=".github/readme/light/btn-companies.svg" height="44"></picture></a>
+</p>
+<!-- art:end -->
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-0c0c0d.svg)](LICENSE)
 [![CI](https://github.com/extratunnel/cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/extratunnel/cloud/actions/workflows/ci.yml)
@@ -12,14 +24,17 @@
 
 [Console](https://console.extratunnel.ai/?utm_source=github&utm_medium=readme&utm_campaign=cloud) · [Quickstart](docs/quickstart.md) · [Self-hosting](docs/self-hosting.md) · [How it works](#how-it-works) · [What leaves your device](#what-leaves-your-device) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-<br>
-
 <img src="docs/images/console-gateway.png" width="820" alt="The console's AI gateway page: a base URL to paste into an OpenAI or Anthropic SDK, and the provider keys saved for the workspace">
 
 </div>
 
 <!-- readme:h:what-it-does -->
-## What it does
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-what-it-does.svg"><img alt="What it does: Detect, seal, store and prove." src=".github/readme/light/h-what-it-does.svg" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/features.svg"><img alt="What it does: Detect and redact API: Same-shape stand-ins, tokens, masks or labels. Reversible per session.; Gateway: Point the OpenAI or Anthropic SDK at it and prompts are sealed on the way out.; Vaults: Field-level encryption. Vaults in the EU region keep data in the EU.; Policies: Which data types to seal, block or allow, per team and per tool.; Signed receipts: Ed25519-signed, chained records of counts and types, not values.; MCP tool-call guard: Checks agent tool calls and restores real values only where needed." src=".github/readme/light/features.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="what-it-does"></a><!-- art:heading ## What it does -->
 
 | | |
 | --- | --- |
@@ -36,7 +51,10 @@
 The full list of endpoints is in [docs/api-reference.md](docs/api-reference.md) and [docs/openapi.yaml](docs/openapi.yaml).
 
 <!-- readme:h:install -->
-## Install
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-install.svg"><img alt="Install: Start with the console." src=".github/readme/light/h-install.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="install"></a><!-- art:heading ## Install -->
 
 **Hosted.** Sign in at [console.extratunnel.ai](https://console.extratunnel.ai/?utm_source=github&utm_medium=readme&utm_campaign=cloud) with your work email. You get a free sandbox workspace; create an API key and follow the [quickstart](docs/quickstart.md). The hosted API is `https://api.extratunnel.ai`.
 
@@ -45,9 +63,18 @@ The full list of endpoints is in [docs/api-reference.md](docs/api-reference.md) 
 The desktop and phone apps that can sign in to a Cloud workspace are at [extratunnel.ai/download](https://extratunnel.ai/download?utm_source=github&utm_medium=readme&utm_campaign=cloud).
 
 <!-- readme:cta -->
+<!-- art:start -->
+<p>
+<a href="https://extratunnel.ai/contact-sales?utm_source=github&utm_medium=readme&utm_campaign=cloud"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/btn-talk.svg"><img alt="Talk to us" src=".github/readme/light/btn-talk.svg" height="44"></picture></a>
+<a href="https://extratunnel.ai/get-demo?utm_source=github&utm_medium=readme&utm_campaign=cloud"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/btn-backtest.svg"><img alt="Back-test your files" src=".github/readme/light/btn-backtest.svg" height="44"></picture></a>
+</p>
+<!-- art:end -->
 
 <!-- readme:h:build-from-source -->
-## Build from source
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-build-from-source.svg"><img alt="Build from source: Read it, build it, run it." src=".github/readme/light/h-build-from-source.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="build-from-source"></a><!-- art:heading ## Build from source -->
 
 You need **Node 22.18 or later**. The Worker has no npm dependencies: TypeScript runs through Node's type stripping, and Cloudflare's `wrangler` is fetched with `npx` when you run or deploy.
 
@@ -70,7 +97,10 @@ npm run dev                # http://localhost:8799: the console, and the API und
 `DEV_ORIGIN` lets one local address serve both the console and the API. With `DEV=1`, sign-in links are returned in the response instead of being emailed. `npm run mock` starts a stand-in AI provider on port 8798 for trying the gateway without a provider key.
 
 <!-- readme:h:how-it-works -->
-## How it works
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-how-it-works.svg"><img alt="How it works: A seal on the way out. A key to get it back." src=".github/readme/light/h-how-it-works.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="how-it-works"></a><!-- art:heading ## How it works -->
 
 ```
   your code / agent / ExtraTunnel app               ExtraTunnel Cloud (one Worker)
@@ -96,7 +126,10 @@ npm run dev                # http://localhost:8799: the console, and the API und
 More in [docs/architecture.md](docs/architecture.md).
 
 <!-- readme:h:what-leaves-your-device -->
-## What leaves your device
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-what-leaves-your-device.svg"><img alt="What leaves your device: Short, specific, and written down." src=".github/readme/light/h-what-leaves-your-device.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="what-leaves-your-device"></a><!-- art:heading ## What leaves your device -->
 
 The Cloud is a server, so this table is about what your code sends to it, what it keeps, and what it sends on. For the hosted service, ExtraTunnel runs it on Cloudflare; self-hosted, all of it is in your own Cloudflare account.
 
@@ -116,7 +149,10 @@ The Cloud is a server, so this table is about what your code sends to it, what i
 No analytics, no third-party scripts in the console. Details and code paths: [docs/privacy.md](docs/privacy.md). The hosted service's [privacy policy](https://extratunnel.ai/legal/privacy?utm_source=github&utm_medium=readme&utm_campaign=cloud) and [DPA](public/legal/dpa.html).
 
 <!-- readme:h:status-and-roadmap -->
-## Status and roadmap
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-status-and-roadmap.svg"><img alt="Status and roadmap: What works today, and what is next." src=".github/readme/light/h-status-and-roadmap.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="status-and-roadmap"></a><!-- art:heading ## Status and roadmap -->
 
 **Preview.** The API version is `2026-12-14`.
 
@@ -127,7 +163,10 @@ No analytics, no third-party scripts in the console. Details and code paths: [do
 See [CHANGELOG.md](CHANGELOG.md).
 
 <!-- readme:h:what-are-we-selling -->
-## What are we selling?
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-what-are-we-selling.svg"><img alt="What are we selling?: Free apps. Paid help for companies." src=".github/readme/light/h-what-are-we-selling.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="what-are-we-selling"></a><!-- art:heading ## What are we selling? -->
 
 ExtraTunnel is **open core**, and we'd rather say so plainly:
 
@@ -137,7 +176,10 @@ ExtraTunnel is **open core**, and we'd rather say so plainly:
 There are no ads, and we don't sell data.
 
 <!-- readme:h:extratunnel-repositories -->
-## ExtraTunnel repositories
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-extratunnel-repositories.svg"><img alt="ExtraTunnel repositories: Five repos, one idea." src=".github/readme/light/h-extratunnel-repositories.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="extratunnel-repositories"></a><!-- art:heading ## ExtraTunnel repositories -->
 
 | Repository | What it is |
 | --- | --- |
@@ -148,17 +190,26 @@ There are no ads, and we don't sell data.
 | [bench](https://github.com/extratunnel/bench) | The detection benchmark and its held-out data |
 
 <!-- readme:h:contributing -->
-## Contributing
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-contributing.svg"><img alt="Contributing: Help us catch more." src=".github/readme/light/h-contributing.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="contributing"></a><!-- art:heading ## Contributing -->
 
 Detection fixes with a test, new country formats, gateway adapters and docs are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); AI coding agents read [AGENTS.md](AGENTS.md). Before your first pull request is merged you sign the [Contributor Licence Agreement](CLA.md) by replying to the CLA bot: you keep your copyright, and ExtraTunnel may offer your contribution under the AGPL-3.0 and under its commercial licence. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 <!-- readme:h:security -->
-## Security
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-security.svg"><img alt="Security: Found a hole? Tell us privately." src=".github/readme/light/h-security.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="security"></a><!-- art:heading ## Security -->
 
 Found a vulnerability? Please don't open a public issue. Report it privately through [GitHub](https://github.com/extratunnel/cloud/security/advisories/new) or email **someet@extratunnel.ai**. We confirm within 3 working days. See [SECURITY.md](SECURITY.md).
 
 <!-- readme:h:license -->
-## License
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-license.svg"><img alt="License: AGPL-3.0, or a commercial licence." src=".github/readme/light/h-license.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="license"></a><!-- art:heading ## License -->
 
 - **Code:** [GNU Affero General Public License v3.0 only](LICENSE).
 - **Commercial licence:** for closed products and enterprise terms, see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) or email someet@extratunnel.ai.
@@ -166,8 +217,14 @@ Found a vulnerability? Please don't open a public issue. Report it privately thr
 - **Third-party material** (the Inter font, flag icons, product logos, word lists) keeps its own licence: see [NOTICE](NOTICE).
 
 <!-- readme:h:trademarks-and-forks -->
-## Trademarks and forks
+<!-- art:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-trademarks-and-forks.svg"><img alt="Trademarks and forks: Fork the code, not the name." src=".github/readme/light/h-trademarks-and-forks.svg" width="100%"></picture>
+<!-- art:end -->
+<a id="trademarks-and-forks"></a><!-- art:heading ## Trademarks and forks -->
 
 Forks and self-hosted copies are welcome. "ExtraTunnel", the logo and the icons are trademarks and aren't covered by the licences above, so **a service you run for others needs its own name and logo**, and its own domains, sender address and legal pages. [CONTRIBUTING.md](CONTRIBUTING.md#forks-and-rebranding) lists the places to change, and [TRADEMARKS.md](TRADEMARKS.md) has the full policy. "Based on ExtraTunnel" is fine.
 
 <!-- readme:footer -->
+<!-- art:start -->
+<a href="https://extratunnel.ai/?utm_source=github&utm_medium=readme&utm_campaign=cloud"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/footer.svg"><img alt="ExtraTunnel. Seal private data before AI sees it. extratunnel.ai" src=".github/readme/light/footer.svg" width="100%"></picture></a>
+<!-- art:end -->
