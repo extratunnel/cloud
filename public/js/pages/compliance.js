@@ -38,7 +38,7 @@ export default async function compliance(page, { query }) {
       f.counts.planned ? h("span.chip.planned", `${f.counts.planned} planned`) : null))));
 
   clear(page,
-    pageHead("Compliance", `Controls mapped to 13 frameworks, checked against what actually happened in this workspace over the last ${c.period_days} days.`),
+    pageHead("Law readiness", `Controls mapped to 13 frameworks, checked against what actually happened in this workspace over the last ${c.period_days} days.`),
     h("div.banner", c.disclaimer),
     h("div.grid.g3.mt",
       h("div.card.stat", h("span.label", "Gateway calls checked"), h("span.value", fmtN(c.gateway.total)), h("span.sub", `${fmtN(c.gateway.blocked)} blocked by policy`)),

@@ -11,7 +11,7 @@ const PAGES = [
   ["vaults", "Vaults", "vault"],
   ["files", "Files", "files"],
   ["policies", "Policies", "policy"],
-  ["compliance", "Compliance", "compliance"],
+  ["compliance", "Law readiness", "compliance"],
   ["audit", "Audit log", "audit"],
   ["devices", "Devices", "devices"],
   "-",

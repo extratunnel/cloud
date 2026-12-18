@@ -50,6 +50,6 @@ Presets are starting points written from each framework's text. They help you ap
 | `au_privacy` | Privacy Act | Australia |
 | `uae_pdpl` | PDPL | United Arab Emirates |
 
-## Compliance center
+## Law readiness
 
-The console's **Compliance** page maps controls to each framework and checks them against what actually happened in your workspace (for example: how many gateway calls in the last 30 days carried health data in plain text, whether the receipt chain is intact, which vault regions are in use). Each framework has an evidence report you can print or download as JSON. These are evidence for your program, not a certification.
+The console's **Law readiness** page maps controls to each framework and checks them against what actually happened in your workspace (for example: how many gateway calls in the last 30 days carried health data in plain text, whether the receipt chain is intact, which vault regions are in use). Each framework has an evidence report you can print or download as JSON. These are evidence for your program, not a certification.
