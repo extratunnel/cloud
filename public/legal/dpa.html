@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Processing Agreement · ExtraTunnel Cloud · version 2026-12</title>
+<style>
+body{font:16px/1.6 "Inter",system-ui,sans-serif;color:#0b0d1a;max-width:760px;margin:40px auto;padding:0 20px}
+h1{font-size:28px;line-height:1.2}h2{font-size:18px;margin-top:28px}small,.muted{color:#5a5f73}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d9dbe4;padding:6px 8px;text-align:left;vertical-align:top}
+.note{background:#fff4ee;border-left:3px solid #ff5a1f;padding:10px 14px;font-size:14px}
+</style></head><body>
+<h1>Data Processing Agreement</h1>
+<p class="muted">ExtraTunnel Cloud · version 2026-12 · last updated 15 December 2026</p>
+<p class="note">A workspace owner or admin accepts this agreement in the console (Compliance → Agreements). The acceptance is recorded with the signer's name, company, time and version, and appears in the workspace audit log. To ask for changes, write to someet@extratunnel.ai.</p>
+
+<h2>1. Parties and roles</h2>
+<p>This agreement is between the customer that accepts it ("Customer", the controller) and ExtraTunnel ("ExtraTunnel", the processor). It forms part of the agreement under which Customer uses ExtraTunnel Cloud (the "Service"). Where Customer is itself a processor, ExtraTunnel is its sub-processor and Customer passes on the instructions of its controller.</p>
+
+<h2>2. What is processed</h2>
+<table>
+<tr><th>Subject matter</th><td>Detecting and sealing personal data in text that Customer sends through the Service (API, gateway, MCP server, files), storing tokenised values in vaults when Customer asks, and putting real values back into answers for people Customer's policy allows.</td></tr>
+<tr><th>Duration</th><td>For as long as Customer uses the Service, then until deletion under section 9.</td></tr>
+<tr><th>Data subjects</th><td>Whoever appears in Customer's text: for example Customer's customers, patients, guests, employees and contacts.</td></tr>
+<tr><th>Categories of data</th><td>Whatever Customer sends. Typically names, contact details, identifiers, financial and card data, health data, credentials.</td></tr>
+<tr><th>Where data is kept</th><td>Redaction sessions and vault records: encrypted in Cloudflare Durable Objects in the region Customer chooses (EU vaults in the EU jurisdiction). Control plane (accounts, keys, policies, receipts, audit log): Cloudflare D1. The control plane holds no raw private values; receipts and the audit log record types, counts and hashes only.</td></tr>
+</table>
+
+<h2>3. Instructions</h2>
+<p>ExtraTunnel processes personal data only on Customer's documented instructions: the API calls Customer makes, the workspace policy, and this agreement. ExtraTunnel tells Customer if it believes an instruction breaks data protection law. ExtraTunnel does not sell personal data, does not use it to train models, and does not combine it with other customers' data.</p>
+
+<h2>4. Confidentiality</h2>
+<p>Everyone at ExtraTunnel who can access personal data is bound by confidentiality. Access to production is limited to the people who run the Service.</p>
+
+<h2>5. Security</h2>
+<p>ExtraTunnel keeps the measures described at extratunnel.ai/security, including: per-workspace keys derived from a master key; field-level encryption of vault records; HMAC blind indexes instead of plain-text lookups; signed, hash-chained receipts for every protected call; role-based access (owner, admin, developer, auditor); TLS for all traffic; and an audit log of every administrative action. Customer is responsible for its own keys, its users and its policy settings.</p>
+
+<h2>6. Sub-processors</h2>
+<table>
+<tr><th>Sub-processor</th><th>Purpose</th><th>Location</th></tr>
+<tr><td>Cloudflare, Inc.</td><td>Hosting the Service (Workers, D1, Durable Objects)</td><td>Global edge; vault data in the region Customer picks</td></tr>
+<tr><td>Spaceship, Inc. (Spacemail)</td><td>Sending sign-in links and account email</td><td>United States</td></tr>
+</table>
+<p>AI model providers (for example OpenAI or Anthropic) are called with Customer's own provider key and receive only the sealed text; they are engaged by Customer, not by ExtraTunnel. ExtraTunnel gives at least 30 days' notice by email before adding or replacing a sub-processor, and Customer may object on reasonable data protection grounds.</p>
+
+<h2>7. International transfers</h2>
+<p>Where personal data leaves the EEA, the UK or Switzerland, the parties rely on the European Commission's Standard Contractual Clauses (module two or three as applicable) and the UK addendum, which are incorporated by reference.</p>
+
+<h2>8. Help with Customer's obligations</h2>
+<p>The console and API let Customer answer data subject requests itself: find, export and erase a person's records across vaults (Compliance → Privacy requests, or <code>POST /v1/privacy/requests</code>), set retention for receipts and the audit log, pin vaults to the workspace region, and export the audit log. ExtraTunnel also helps, as reasonably needed, with security, impact assessments and consultations with supervisory authorities.</p>
+
+<h2>9. Deletion and return</h2>
+<p>Redaction sessions expire on their own (24 hours by default, set by Customer). When Customer deletes a vault or a workspace, its records are deleted. On termination, ExtraTunnel deletes remaining personal data within 30 days unless law requires keeping it; Customer can export vault records before then.</p>
+
+<h2>10. Personal data breaches</h2>
+<p>ExtraTunnel notifies Customer without undue delay, and in any case within 48 hours of becoming aware of a personal data breach affecting Customer's data, with what is known at the time, and updates Customer as more is learned.</p>
+
+<h2>11. Audits</h2>
+<p>ExtraTunnel makes available the information needed to show compliance with this agreement: the evidence reports in the console, the signed receipt chain, and written answers to reasonable security questionnaires. ExtraTunnel holds no third-party certification today (SOC 2 and ISO 27001 are planned); Customer may carry out an audit itself or through an independent auditor once a year on 30 days' notice, at its own cost.</p>
+
+<h2>12. Liability and order of precedence</h2>
+<p>Liability is as set out in the agreement for the Service. If this agreement and the agreement for the Service conflict on data protection, this agreement wins.</p>
+
+<p class="muted"><small>ExtraTunnel · someet@extratunnel.ai · This document is version 2026-12. The version accepted is stored with each acceptance record.</small></p>
+</body></html>

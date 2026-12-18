@@ -1,0 +1,23 @@
+{
+  "name": "extratunnel-cloud",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "ExtraTunnel Cloud: detect, seal and vault private data before it reaches AI. One Cloudflare Worker.",
+  "scripts": {
+    "names": "node scripts/build-names.mjs",
+    "test": "node --test --test-reporter=spec test/*.test.ts",
+    "bench": "node scripts/bench.ts",
+    "dev": "npx wrangler@4 dev --local --port 8799",
+    "migrate:local": "npx wrangler@4 d1 migrations apply extratunnel-cloud --local",
+    "migrate:remote": "npx wrangler@4 d1 migrations apply extratunnel-cloud --remote",
+    "deploy": "npx wrangler@4 deploy",
+    "shots": "node scripts/shots.mjs",
+    "secrets:dev": "node scripts/gen-secrets.mjs dev",
+    "secrets:put": "node scripts/gen-secrets.mjs put",
+    "mock": "node scripts/mock-provider.mjs 8798"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

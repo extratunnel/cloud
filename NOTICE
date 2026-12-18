@@ -1,0 +1,57 @@
+ExtraTunnel Cloud
+Copyright (C) 2026 ExtraTunnel (Someet Shende, Shivansh Dwivedi)
+Contributions by other contributors are copyright their respective authors and licensed to ExtraTunnel
+under the Contributor Licence Agreement (CLA.md).
+
+https://extratunnel.ai  ·  https://github.com/extratunnel/cloud
+
+Source code is licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only; see
+LICENSE). This program is free software: you can redistribute it and/or modify it under the terms of the GNU
+Affero General Public License as published by the Free Software Foundation, version 3. It is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+The same code is also available under a commercial licence from ExtraTunnel, for organisations that can't
+follow the AGPL's terms; see COMMERCIAL-LICENSE.md or write to someet@extratunnel.ai.
+
+Documentation, content and data made by the contributors are licensed under CC BY 4.0 (see LICENSE-docs).
+The ExtraTunnel name, logo, Key and seal drawings are not licensed under either; see TRADEMARKS.md.
+
+-------------------------------------------------------------------------------------------------------------
+Third-party material included in this repository
+-------------------------------------------------------------------------------------------------------------
+Each item keeps its own licence. Dependencies that are downloaded at build time are not included here and
+keep their own licences; they are listed below so you can check them, and all of them were checked to be
+compatible with distributing this program under the AGPL-3.0.
+
+Included in this repository
+---------------------------
+
+Inter (public/fonts/)
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License,
+  Version 1.1. Licence text: public/fonts/OFL.txt.
+
+flag-icons (public/flags/)
+  Copyright (c) 2013 Panayiotis Lipiridis. MIT License. Licence text: public/flags/LICENSE.txt.
+  Source: https://github.com/lipis/flag-icons
+
+Product logos (public/logos/)
+  Path data from Simple Icons (https://simpleicons.org), CC0 1.0, for most files. The marks themselves are
+  trademarks of their owners; they are shown only to name the tools that work with ExtraTunnel and don't
+  imply endorsement.
+
+Word lists compiled into src/detect/namesdata.ts and src/detect/lexicon-data.ts
+  First names and surnames from random-name by Dominic Tarr (MIT License,
+  https://github.com/dominictarr/random-name). The English vocabulary is derived from the en_US Hunspell
+  dictionary, which comes from SCOWL by Kevin Atkinson and contributors under its BSD/MIT-style permissive
+  licence. FrequencyWords by Hermit Dave (CC BY-SA 4.0, https://github.com/hermitdave/FrequencyWords) is used
+  only to leave common words out of the name list; none of its text is included. The generators are
+  scripts/build-names.mjs and scripts/build-lexicon.py.
+
+Fetched at run time, not included
+---------------------------------
+
+  Threat-intel feeds, each under its own licence: see INTEL_SOURCES.md.
+  wrangler (Cloudflare): MIT OR Apache-2.0, run with npx for local development and deploys.
+
+The Worker itself has no npm dependencies.

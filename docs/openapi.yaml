@@ -1,0 +1,724 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 ExtraTunnel (Someet Shende, Shivansh Dwivedi)
+openapi: 3.1.0
+info:
+  title: ExtraTunnel Cloud API
+  version: "2026-12-14"
+  description: |
+    Find private data, seal it with same-shape stand-ins or tokens, keep it in encrypted vaults, route model calls
+    through a sealing gateway, and keep signed receipts. Authenticate with `Authorization: Bearer et_live_...`
+    (or `x-et-key`). Gateway routes are listed briefly; they accept and return the provider's own request and response
+    formats.
+servers:
+  - url: https://api.extratunnel.ai
+security:
+  - bearer: []
+  - etKey: []
+tags:
+  - name: Protect
+  - name: Vaults
+  - name: Gateway
+  - name: Governance
+  - name: Account
+paths:
+  /v1/detect:
+    post:
+      tags: [Protect]
+      summary: Find private data in text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 200000 }
+                types: { type: array, items: { type: string }, description: Only these entity types }
+                min_confidence: { type: number, default: 0.5 }
+      responses:
+        "200":
+          description: Entities found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entities: { type: array, items: { $ref: "#/components/schemas/Entity" } }
+                  summary: { type: object, additionalProperties: true }
+                  chars: { type: integer }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/redact:
+    post:
+      tags: [Protect]
+      summary: Seal private data in text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 200000 }
+                mode: { $ref: "#/components/schemas/Mode" }
+                policy: { type: string, description: Policy id or preset id }
+                types: { type: array, items: { type: string } }
+                session: { type: boolean, description: Set false to skip storing a re-identification session }
+                ttl_seconds: { type: integer }
+      responses:
+        "200":
+          description: Sealed text
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RedactResult" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/reidentify:
+    post:
+      tags: [Protect]
+      summary: Put real values back into text that holds stand-ins
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, session]
+              properties:
+                text: { type: string }
+                session: { type: string }
+                policy: { type: string }
+      responses:
+        "200":
+          description: Text with real values
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: { type: string }
+                  restored: { type: integer }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/files/redact:
+    post:
+      tags: [Protect]
+      summary: Redact a file (.txt .md .csv .tsv .json .eml .pdf)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                policy: { type: string }
+                mode: { $ref: "#/components/schemas/Mode" }
+          application/json:
+            schema:
+              type: object
+              required: [filename]
+              properties:
+                filename: { type: string }
+                content: { type: string }
+                content_base64: { type: string }
+                policy: { type: string }
+                mode: { $ref: "#/components/schemas/Mode" }
+      responses:
+        "200":
+          description: Redacted file content
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filename: { type: string }
+                  content_type: { type: string }
+                  content: { type: string }
+                  note: { type: string }
+                  sealed: { type: integer }
+                  by_type: { type: object, additionalProperties: { type: integer } }
+                  blocked: { type: array, items: { type: string } }
+                  session: { $ref: "#/components/schemas/Session" }
+                  receipt: { type: string }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/guard/tool-call:
+    post:
+      tags: [Protect]
+      summary: Check an agent tool call before it runs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tool]
+              properties:
+                tool: { type: string }
+                arguments: {}
+                policy: { type: string }
+                agent: { type: string }
+      responses:
+        "200":
+          description: Decision
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  decision: { type: string, enum: [allow, redact, block] }
+                  tool: { type: string }
+                  arguments: { description: Safe arguments to use, or null when blocked }
+                  findings: { type: array, items: { type: object, additionalProperties: true } }
+                  reasons: { type: array, items: { type: string } }
+                  receipt: { type: string }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/entity-types:
+    get:
+      tags: [Protect]
+      security: []
+      summary: Entity types that can be detected
+      responses:
+        "200": { description: Catalogue }
+  /v1/vaults:
+    get:
+      tags: [Vaults]
+      summary: List vaults
+      responses:
+        "200": { description: Vaults and regions }
+    post:
+      tags: [Vaults]
+      summary: Create a vault
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                region: { type: string, enum: [us, eu, uk, in, sg, au, jp, ca, br, ae] }
+                fields:
+                  type: array
+                  items:
+                    type: object
+                    required: [name]
+                    properties:
+                      name: { type: string, pattern: "^[a-z][a-z0-9_]{0,63}$" }
+                      type: { type: string, description: An entity type or TEXT }
+                      policy:
+                        type: object
+                        description: View per role
+                        additionalProperties: { type: string, enum: [plain, masked, last4, redacted] }
+      responses:
+        "201":
+          description: Vault created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vault" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/vaults/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get:
+      tags: [Vaults]
+      summary: Get a vault
+      responses:
+        "200":
+          description: Vault
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vault" }
+    delete:
+      tags: [Vaults]
+      summary: Delete a vault, wipe its records and destroy its key
+      responses:
+        "200": { description: Deleted }
+  /v1/vaults/{id}/records:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    post:
+      tags: [Vaults]
+      summary: Store records
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [records]
+              properties:
+                records:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      fields: { type: object, additionalProperties: { type: string } }
+      responses:
+        "200":
+          description: Record ids and tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vault: { type: string }
+                  records:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        tokens: { type: object, additionalProperties: { type: string } }
+  /v1/vaults/{id}/records/{record}:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+      - { name: record, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Vaults]
+      summary: Read a record, shown as your role's view allows
+      responses:
+        "200": { description: Record }
+    delete:
+      tags: [Vaults]
+      summary: Delete a record
+      responses:
+        "200": { description: Deleted }
+  /v1/vaults/{id}/tokenize:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    post:
+      tags: [Vaults]
+      summary: Store values and get tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [values]
+                  properties:
+                    values:
+                      type: array
+                      items:
+                        type: object
+                        required: [value]
+                        properties:
+                          value: { type: string }
+                          field: { type: string, default: value }
+                - type: object
+                  required: [value]
+                  properties:
+                    value: { type: string }
+                    field: { type: string }
+      responses:
+        "200":
+          description: Tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vault: { type: string }
+                  tokens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        token: { type: string, example: tok_k3m9x2q7abcd4f6h8j2n }
+                        field: { type: string }
+                        record: { type: string }
+  /v1/vaults/{id}/detokenize:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    post:
+      tags: [Vaults]
+      summary: Turn tokens back into values (clamped to your role's view)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tokens]
+              properties:
+                tokens: { type: array, maxItems: 100, items: { type: string } }
+                view: { type: string, enum: [plain, masked, last4, redacted] }
+      responses:
+        "200":
+          description: Values
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vault: { type: string }
+                  role: { type: string }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        token: { type: string }
+                        found: { type: boolean }
+                        field: { type: string }
+                        record: { type: string }
+                        view: { type: string }
+                        value: { type: string }
+  /v1/gateway/openai/chat/completions:
+    post:
+      tags: [Gateway]
+      summary: OpenAI Chat Completions, sealed (streaming supported)
+      parameters: [{ $ref: "#/components/parameters/providerKey" }, { $ref: "#/components/parameters/etPolicy" }, { $ref: "#/components/parameters/etMode" }, { $ref: "#/components/parameters/etReidentify" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Gateway" }
+  /v1/gateway/openai/responses:
+    post:
+      tags: [Gateway]
+      summary: OpenAI Responses, sealed (streaming supported)
+      parameters: [{ $ref: "#/components/parameters/providerKey" }, { $ref: "#/components/parameters/etPolicy" }, { $ref: "#/components/parameters/etMode" }, { $ref: "#/components/parameters/etReidentify" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Gateway" }
+  /v1/gateway/anthropic/v1/messages:
+    post:
+      tags: [Gateway]
+      summary: Anthropic Messages, sealed (streaming supported). Also at /v1/gateway/anthropic/messages.
+      parameters: [{ $ref: "#/components/parameters/providerKey" }, { $ref: "#/components/parameters/etPolicy" }, { $ref: "#/components/parameters/etMode" }, { $ref: "#/components/parameters/etReidentify" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Gateway" }
+  /v1/gateway/models:
+    get:
+      tags: [Gateway]
+      summary: Models your policy allows, from both providers
+      parameters: [{ name: provider, in: query, schema: { type: string, enum: [openai, anthropic] } }]
+      responses:
+        "200": { description: Models }
+  /v1/provider-keys:
+    get:
+      tags: [Gateway]
+      summary: Saved provider keys (last 4 characters only)
+      responses:
+        "200": { description: Keys }
+  /v1/provider-keys/{provider}:
+    parameters: [{ name: provider, in: path, required: true, schema: { type: string, enum: [openai, anthropic] } }]
+    put:
+      tags: [Gateway]
+      summary: Save a provider key, encrypted
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [key], properties: { key: { type: string } } } } }
+      responses:
+        "200": { description: Saved }
+    delete:
+      tags: [Gateway]
+      summary: Remove a provider key
+      responses:
+        "200": { description: Removed }
+  /mcp:
+    post:
+      tags: [Gateway]
+      summary: "MCP server (streamable HTTP, JSON-RPC 2.0). Tools: detect, redact, reidentify, vault_lookup."
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: JSON-RPC response }
+        "202": { description: Notification accepted }
+  /v1/policies:
+    get:
+      tags: [Governance]
+      summary: Policies, presets, entity types and regions
+      responses:
+        "200": { description: Policies }
+    post:
+      tags: [Governance]
+      summary: Create a policy (from a preset or a body)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                preset: { $ref: "#/components/schemas/PresetId" }
+                body: { $ref: "#/components/schemas/PolicyBody" }
+                is_default: { type: boolean }
+      responses:
+        "201": { description: Created }
+  /v1/policies/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    put:
+      tags: [Governance]
+      summary: Update a policy
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: Updated }
+    delete:
+      tags: [Governance]
+      summary: Delete a policy (not the default)
+      responses:
+        "200": { description: Deleted }
+  /v1/policies/presets:
+    get:
+      tags: [Governance]
+      security: []
+      summary: The 13 framework presets
+      responses:
+        "200": { description: Presets }
+  /v1/compliance:
+    get:
+      tags: [Governance]
+      summary: Controls per framework with live status from your workspace
+      responses:
+        "200": { description: Overview }
+  /v1/compliance/{framework}/report:
+    get:
+      tags: [Governance]
+      summary: Evidence report
+      parameters:
+        - { name: framework, in: path, required: true, schema: { $ref: "#/components/schemas/PresetId" } }
+        - { name: format, in: query, schema: { type: string, enum: [html, json], default: json } }
+      responses:
+        "200": { description: Report }
+  /v1/audit:
+    get:
+      tags: [Governance]
+      summary: Audit log
+      parameters:
+        - { name: action, in: query, schema: { type: string } }
+        - { name: actor, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [ok, error] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 500 } }
+      responses:
+        "200": { description: Events }
+  /v1/audit/export:
+    get:
+      tags: [Governance]
+      summary: Audit log as CSV (same filters)
+      responses:
+        "200": { description: CSV, content: { text/csv: {} } }
+  /v1/receipts:
+    get:
+      tags: [Governance]
+      summary: Receipts, newest first
+      parameters:
+        - { name: surface, in: query, schema: { type: string, enum: [redact, files, guard, gateway, mcp] } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: before, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: Receipts }
+  /v1/receipts/{id}/verify:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get:
+      tags: [Governance]
+      summary: Check a receipt's hash, signature and place in the chain
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: { type: boolean }
+                  checks:
+                    type: object
+                    properties:
+                      contents_match_hash: { type: boolean }
+                      signature_valid: { type: boolean }
+                      chain_intact: { type: boolean }
+                      chain: { type: string }
+  /v1/receipts/public-key:
+    get:
+      tags: [Governance]
+      security: []
+      summary: Ed25519 public key for receipts
+      responses:
+        "200": { description: Key }
+  /v1/me:
+    get:
+      tags: [Account]
+      summary: Who you are
+      responses:
+        "200": { description: Principal }
+  /v1/keys:
+    get:
+      tags: [Account]
+      summary: List API keys (prefixes only)
+      responses:
+        "200": { description: Keys }
+    post:
+      tags: [Account]
+      summary: Create an API key; the full key is returned once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                role: { type: string, enum: [admin, developer, auditor] }
+      responses:
+        "201":
+          description: Key
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  key: { type: string, pattern: "^et_live_[A-Za-z0-9]{32}$" }
+                  prefix: { type: string }
+                  role: { type: string }
+  /v1/keys/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    delete:
+      tags: [Account]
+      summary: Revoke a key (takes effect on the next request)
+      responses:
+        "200": { description: Revoked }
+  /v1/members:
+    get:
+      tags: [Account]
+      summary: Members and pending invites
+      responses:
+        "200": { description: Members }
+  /v1/members/invite:
+    post:
+      tags: [Account]
+      summary: Invite someone by work email
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string }, role: { type: string, enum: [admin, developer, auditor] } } } } }
+      responses:
+        "200": { description: Invite }
+  /v1/workspace:
+    patch:
+      tags: [Account]
+      summary: Update workspace settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                region: { type: string }
+                allowed_origins: { type: array, items: { type: string } }
+                session_ttl_hours: { type: integer }
+      responses:
+        "200": { description: Workspace }
+  /v1/usage:
+    get:
+      tags: [Account]
+      summary: Usage this month, plan limits and plans
+      responses:
+        "200": { description: Usage }
+  /v1/devices:
+    get:
+      tags: [Account]
+      summary: Devices (read-only; enrolment is planned)
+      responses:
+        "200": { description: Devices }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, description: "et_live_ followed by 32 characters" }
+    etKey: { type: apiKey, in: header, name: x-et-key }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    providerKey: { name: x-provider-key, in: header, schema: { type: string }, description: Provider key for this call; not stored }
+    etPolicy: { name: x-et-policy, in: header, schema: { type: string } }
+    etMode: { name: x-et-mode, in: header, schema: { $ref: "#/components/schemas/Mode" } }
+    etReidentify: { name: x-et-reidentify, in: header, schema: { type: string, enum: ["true", "false"] } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+    Gateway:
+      description: The provider's response, with real values put back in
+      headers:
+        x-extratunnel-receipt: { schema: { type: string } }
+        x-extratunnel-sealed: { schema: { type: integer } }
+  schemas:
+    Mode: { type: string, enum: [synthetic, token, mask, hash, label] }
+    PresetId: { type: string, enum: [gdpr, hipaa, pci, dpdp, ccpa, eu_ai_act, lgpd, pipl, pdpa_sg, appi, pipeda, au_privacy, uae_pdpl] }
+    Entity:
+      type: object
+      properties:
+        type: { type: string, example: CREDIT_CARD }
+        start: { type: integer }
+        end: { type: integer }
+        text: { type: string }
+        confidence: { type: number }
+        categories: { type: array, items: { type: string, enum: [PII, PHI, PCI, SECRET] } }
+        detector: { type: string }
+    Session:
+      type: [object, "null"]
+      properties:
+        id: { type: string }
+        expires_at: { type: integer }
+    RedactResult:
+      type: object
+      properties:
+        text: { type: string }
+        entities:
+          type: array
+          items:
+            type: object
+            properties:
+              type: { type: string }
+              start: { type: integer }
+              end: { type: integer }
+              categories: { type: array, items: { type: string } }
+              confidence: { type: number }
+              action: { type: string, enum: [redact, block, allow] }
+              mode: { $ref: "#/components/schemas/Mode" }
+              replacement: { type: string }
+        summary: { type: object, additionalProperties: true }
+        blocked: { type: array, items: { type: string } }
+        session: { $ref: "#/components/schemas/Session" }
+        policy: { type: object, properties: { id: { type: string }, name: { type: string } } }
+        receipt: { type: string }
+    Rule:
+      type: object
+      properties:
+        action: { type: string, enum: [redact, block, allow] }
+        mode: { $ref: "#/components/schemas/Mode" }
+    PolicyBody:
+      type: object
+      properties:
+        min_confidence: { type: number }
+        categories: { type: object, additionalProperties: { $ref: "#/components/schemas/Rule" } }
+        entities: { type: object, additionalProperties: { $ref: "#/components/schemas/Rule" } }
+        providers_allowed: { type: array, items: { type: string } }
+        models_allowed: { type: array, items: { type: string } }
+        regions_allowed: { type: array, items: { type: string } }
+        reidentify: { type: boolean }
+        reidentify_roles: { type: array, items: { type: string } }
+        tools: { type: object, additionalProperties: { type: string, enum: [inspect, allow, block] } }
+        block_message: { type: string }
+    Vault:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        region: { type: string }
+        region_name: { type: string }
+        residency: { type: string, enum: [enforced, location_hint] }
+        residency_note: { type: string }
+        fields: { type: array, items: { type: object } }
+        record_count: { type: integer }
+        created_at: { type: integer }

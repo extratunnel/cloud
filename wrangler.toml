@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 ExtraTunnel (Someet Shende, Shivansh Dwivedi)
+# ExtraTunnel Cloud: one Worker serves the API (api.extratunnel.ai) and the console (console.extratunnel.ai).
+#   npx wrangler@4 deploy
+# Secrets (npx wrangler@4 secret put NAME): MASTER_KEY, RECEIPT_SIGNING_KEY, SMTP_PASS, TEST_CODE.
+# Optional secrets (off by default; see AUTH.md): SMS_PROVIDER keys (TWILIO_*, MSG91_*, VONAGE_*), HIBP_API_KEY, XON_API_KEY.
+# The website Worker `extratunnel` (extratunnel.ai) is separate and is not touched by this file.
+name = "extratunnel-cloud"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+account_id = "<your-cloudflare-account-id>"
+workers_dev = true
+preview_urls = false
+
+routes = [
+  { pattern = "api.extratunnel.ai", custom_domain = true },
+  { pattern = "console.extratunnel.ai", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[vars]
+SMTP_HOST = "mail.spacemail.com"
+SMTP_USER = "someet@extratunnel.ai"
+CONSOLE_ORIGIN = "https://console.extratunnel.ai"
+API_ORIGIN = "https://api.extratunnel.ai"
+# Phone numbers that never get an SMS and sign in with the TEST_CODE secret (app review, demos, smoke tests).
+TEST_NUMBERS = "+15555550100"
+
+# Control plane: accounts, workspaces, keys, policies, receipts, audit, usage. Holds no raw private values.
+[[d1_databases]]
+binding = "DB"
+database_name = "extratunnel-cloud"
+database_id = "<your-d1-database-id>"
+migrations_dir = "migrations"
+
+# Data plane: one storage object per vault (and one per workspace for redaction sessions).
+# EU vaults are created in the "eu" jurisdiction; other regions use a location hint.
+[[durable_objects.bindings]]
+name = "VAULT_STORE"
+class_name = "VaultStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VaultStore"]
+
+# Threat-intel domain blocklist: one gzip file + 64 lookup shards, rebuilt by the second cron below.
+[[kv_namespaces]]
+binding = "INTEL"
+id = "<your-kv-namespace-id>"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# Daily clean-up of expired sign-in links, codes and sessions; every 6 hours the intel blocklist
+# (the second expression must match INTEL_CRON in src/index.ts).
+[triggers]
+crons = ["17 3 * * *", "23 */6 * * *"]

@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+*.log
+# Written by npm run shots; not part of the repository.
+/screenshots/
+.DS_Store
