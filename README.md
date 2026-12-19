@@ -58,6 +58,14 @@ The full list of endpoints is in [docs/api-reference.md](docs/api-reference.md) 
 
 **Hosted.** Sign in at [console.extratunnel.ai](https://console.extratunnel.ai/?utm_source=github&utm_medium=readme&utm_campaign=cloud) with your work email. You get a free sandbox workspace; create an API key and follow the [quickstart](docs/quickstart.md). The hosted API is `https://api.extratunnel.ai`.
 
+**Try it from Python.** [examples/redact_roundtrip.py](examples/redact_roundtrip.py) seals a sample sentence, prints what the model would see and restores the real values. It uses only the standard library:
+
+```sh
+EXTRATUNNEL_KEY=et_live_... python3 examples/redact_roundtrip.py
+```
+
+Add `--base-url https://your-worker.example.com` to run it against a self-hosted Worker.
+
 **Self-hosted.** Deploy this repository to your own Cloudflare account: one Worker, one D1 database, one KV namespace and a Durable Object class. [docs/self-hosting.md](docs/self-hosting.md) walks through it.
 
 The desktop and phone apps that can sign in to a Cloud workspace are at [extratunnel.ai/download](https://extratunnel.ai/download?utm_source=github&utm_medium=readme&utm_campaign=cloud).

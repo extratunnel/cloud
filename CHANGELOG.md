@@ -5,6 +5,7 @@ All notable changes to ExtraTunnel Cloud. The format follows [Keep a Changelog](
 ## [Unreleased]
 
 - First public release of the source, as its own repository, with a self-hosting guide.
+- `examples/redact_roundtrip.py`: a standard-library Python example that seals a sentence with `/v1/redact` and restores it with `/v1/reidentify`, with a `--base-url` flag for self-hosted Workers. Linked from the README's Install section.
 
 ## [2026.12.18]
 
